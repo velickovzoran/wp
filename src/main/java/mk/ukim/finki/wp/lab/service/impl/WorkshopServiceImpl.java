@@ -3,9 +3,11 @@ package mk.ukim.finki.wp.lab.service.impl;
 import mk.ukim.finki.wp.lab.model.Instructor;
 import mk.ukim.finki.wp.lab.model.Workshop;
 import mk.ukim.finki.wp.lab.repository.InstructorRepository;
+import mk.ukim.finki.wp.lab.repository.RegistrationRepository;
 import mk.ukim.finki.wp.lab.repository.WorkshopRepository;
 import mk.ukim.finki.wp.lab.service.WorkshopService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,11 +17,14 @@ public class WorkshopServiceImpl implements WorkshopService {
 
     private final WorkshopRepository workshopRepository;
     private final InstructorRepository instructorRepository;
+    private final RegistrationRepository registrationRepository;
 
     public WorkshopServiceImpl(WorkshopRepository workshopRepository,
-                               InstructorRepository instructorRepository) {
+                               InstructorRepository instructorRepository,
+                               RegistrationRepository registrationRepository) {
         this.workshopRepository = workshopRepository;
         this.instructorRepository = instructorRepository;
+        this.registrationRepository = registrationRepository;
     }
 
     @Override
@@ -29,7 +34,12 @@ public class WorkshopServiceImpl implements WorkshopService {
 
     @Override
     public List<Workshop> search(String text, Double maxPrice) {
-        return workshopRepository.search(text, maxPrice);
+        return workshopRepository.findAll().stream()
+                .filter(w -> maxPrice == null || w.getPrice() <= maxPrice)
+                .filter(w -> (text == null || text.isBlank())
+                        || w.getTitle().toLowerCase().contains(text.toLowerCase())
+                        || w.getCategory().toLowerCase().contains(text.toLowerCase()))
+                .toList();
     }
 
     @Override
@@ -57,8 +67,15 @@ public class WorkshopServiceImpl implements WorkshopService {
     }
 
     @Override
+    @Transactional
     public void deleteById(Long id) {
+        registrationRepository.deleteAll(registrationRepository.findAllByWorkshop_Id(id));
         workshopRepository.deleteById(id);
+    }
+
+    @Override
+    public List<Workshop> findAllByInstructor(Long instructorId) {
+        return workshopRepository.findAllByInstructor_Id(instructorId);
     }
 
     private Instructor validate(String title, String category, Double price, Integer capacity, Long instructorId) {

@@ -24,7 +24,7 @@
         <tr><td><b>Participant Email</b></td><td th:text="${registration.participantEmail}"></td></tr>
         <tr><td><b>Client IP Address</b></td><td th:text="${ipAddress}"></td></tr>
         <tr><td><b>Browser</b></td><td th:text="${browser}"></td></tr>
-        <tr><td><b>Workshop</b></td><td th:text="${registration.workshopTitle}"></td></tr>
+        <tr><td><b>Workshop</b></td><td th:text="${registration.workshop.title}"></td></tr>
         <tr><td><b>Number of seats</b></td><td th:text="${registration.numberOfSeats}"></td></tr>
     </table>
     <p><a href="/workshops">Back to workshops</a></p>

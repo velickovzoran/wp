@@ -31,6 +31,19 @@
         <input type="submit" value="Search">
     </form>
 
+    <form action="/workshops" method="GET">
+        <h2>Filter by instructor:</h2>
+        <select name="instructorId">
+            <option value="">All instructors</option>
+            <option th:each="i : ${instructors}"
+                    th:value="${i.id}"
+                    th:text="${i.name + ' ' + i.surname}"
+                    th:selected="${selectedInstructorId != null && selectedInstructorId == i.id}">
+            </option>
+        </select>
+        <input type="submit" value="Filter">
+    </form>
+
     <h2>Manage workshops:</h2>
     <a href="/workshops/workshop-form">Add new workshop</a>
     <table>
