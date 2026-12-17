@@ -6,6 +6,7 @@ import mk.ukim.finki.wp.lab.service.InstructorService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class InstructorServiceImpl implements InstructorService {
@@ -18,5 +19,10 @@ public class InstructorServiceImpl implements InstructorService {
     @Override
     public List<Instructor> findAll() {
         return instructorRepository.findAll();
+    }
+
+    @Override
+    public Optional<Instructor> findByUsername(String username) {
+        return instructorRepository.findByUsername(username);
     }
 }

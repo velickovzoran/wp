@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.security.Principal;
 
 @Controller
 @RequestMapping("/registration")
@@ -27,10 +28,12 @@ public class RegistrationController {
                            @RequestParam(required = false, defaultValue = "0") Integer numSeats,
                            @RequestHeader(value = "User-Agent", required = false) String userAgent,
                            HttpServletRequest request,
+                           Principal principal,
                            Model model) {
         try {
+            // username се зема од најавениот корисник, не од формата
             Registration registration = registrationService.register(
-                    workshopTitle, participantName, participantEmail, numSeats);
+                    workshopTitle, participantName, participantEmail, numSeats, principal.getName());
             model.addAttribute("registration", registration);
             model.addAttribute("ipAddress", request.getRemoteAddr());
             model.addAttribute("browser", userAgent);

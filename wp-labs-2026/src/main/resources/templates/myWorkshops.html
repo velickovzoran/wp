@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои работилници</title>
+    <style>
+        body { width: 900px; margin: auto; font-family: Arial, sans-serif; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        table, td, th { border: 1px solid #333; }
+        td, th { padding: 8px; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<h1>Мои работилници</h1>
+<a th:href="@{/workshops/workshop-form}">Нова работилница</a>
+
+<p th:if="${#lists.isEmpty(workshops)}">Немате свои работилници.</p>
+
+<table th:unless="${#lists.isEmpty(workshops)}">
+    <tr>
+        <th>Наслов</th>
+        <th>Категорија</th>
+        <th>Цена</th>
+        <th>Слободни места</th>
+        <th>Регистрации</th>
+        <th>Резервирани места</th>
+        <th>Акции</th>
+    </tr>
+    <tr th:each="w : ${workshops}">
+        <td th:text="${w.title}"></td>
+        <td th:text="${w.category}"></td>
+        <td th:text="${w.price} + ' MKD'"></td>
+        <td th:text="${w.capacity}"></td>
+        <td th:text="${registrationCount[w.id]}"></td>
+        <td th:text="${bookedSeats[w.id]}"></td>
+        <td>
+            <a th:href="@{/workshops/workshop-form/{id}(id=${w.id})}">Уреди</a>
+            <a th:href="@{/my-workshops/{id}/participants(id=${w.id})}">Учесници</a>
+        </td>
+    </tr>
+</table>
+
+<p><a th:href="@{/workshops}">Сите работилници</a></p>
+</body>
+</html>

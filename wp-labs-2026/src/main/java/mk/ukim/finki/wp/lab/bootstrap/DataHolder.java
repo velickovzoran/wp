@@ -24,12 +24,21 @@ public class DataHolder {
     @PostConstruct
     public void init() {
         if (instructorRepository.count() == 0) {
+            // username е во формат ime.prezime, исто како во UserDetailsService
             instructorRepository.saveAll(List.of(
-                    new Instructor("Ana", "Petrovska", "ana@finki.mk", "Programming"),
-                    new Instructor("Marko", "Stojanov", "marko@finki.mk", "DevOps"),
-                    new Instructor("Elena", "Ristova", "elena@finki.mk", "Design")
+                    new Instructor("Ana", "Petrovska", "ana@finki.mk", "Programming", "ana.petrovska"),
+                    new Instructor("Marko", "Stojanov", "marko@finki.mk", "DevOps", "marko.stojanov"),
+                    new Instructor("Elena", "Ristova", "elena@finki.mk", "Design", "elena.ristova")
             ));
         }
+
+        // Postgres (prod) ги чува инструкторите од Lab 3 без username, па тука им се доделува
+        instructorRepository.findAll().forEach(i -> {
+            if (i.getUsername() == null) {
+                i.setUsername((i.getName() + "." + i.getSurname()).toLowerCase());
+                instructorRepository.save(i);
+            }
+        });
 
         if (workshopRepository.count() == 0) {
             List<Instructor> instructors = instructorRepository.findAll(Sort.by("id"));

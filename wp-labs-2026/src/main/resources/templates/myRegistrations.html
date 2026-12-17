@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои регистрации</title>
+    <style>
+        body { width: 800px; margin: auto; font-family: Arial, sans-serif; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        table, td, th { border: 1px solid #333; }
+        td, th { padding: 8px; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<h1>Мои регистрации</h1>
+<div class="error" th:if="${param.errorMessage}" th:text="${param.errorMessage}"></div>
+
+<p th:if="${#lists.isEmpty(registrations)}">Сè уште немате регистрации на работилници.</p>
+
+<table th:unless="${#lists.isEmpty(registrations)}">
+    <tr>
+        <th>Работилница</th>
+        <th>Инструктор</th>
+        <th>Број на места</th>
+        <th>Вкупна цена</th>
+        <th>Акција</th>
+    </tr>
+    <tr th:each="r : ${registrations}">
+        <td th:text="${r.workshop.title}"></td>
+        <td th:text="${r.workshop.instructor != null}
+                     ? ${r.workshop.instructor.name + ' ' + r.workshop.instructor.surname} : '-'"></td>
+        <td th:text="${r.numberOfSeats}"></td>
+        <td th:text="${r.workshop.price * r.numberOfSeats} + ' MKD'"></td>
+        <td>
+            <form th:action="@{/my-registrations/{id}/cancel(id=${r.id})}" method="post" style="margin:0">
+                <button type="submit">Откажи</button>
+            </form>
+        </td>
+    </tr>
+</table>
+
+<p><a th:href="@{/workshops}">Назад кон работилници</a></p>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div th:fragment="header"
+     style="display:flex; justify-content:flex-end; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #ddd;">
+    <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Најава</a>
+
+    <th:block sec:authorize="isAuthenticated()">
+        <span>Најавен: <b sec:authentication="name"></b>
+            (<span sec:authentication="principal.authorities"></span>)</span>
+        <a sec:authorize="hasRole('USER')" th:href="@{/my-registrations}">Мои регистрации</a>
+        <a sec:authorize="hasRole('INSTRUCTOR')" th:href="@{/my-workshops}">Мои работилници</a>
+        <form th:action="@{/logout}" method="post" style="display:inline; margin:0">
+            <button type="submit">Одјава</button>
+        </form>
+    </th:block>
+</div>
+</body>
+</html>

@@ -5,8 +5,11 @@ import mk.ukim.finki.wp.lab.model.Workshop;
 import mk.ukim.finki.wp.lab.repository.RegistrationRepository;
 import mk.ukim.finki.wp.lab.repository.WorkshopRepository;
 import mk.ukim.finki.wp.lab.service.RegistrationService;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class RegistrationServiceImpl implements RegistrationService {
@@ -23,7 +26,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     @Override
     @Transactional
     public Registration register(String workshopTitle, String participantName,
-                                 String participantEmail, int numberOfSeats) {
+                                 String participantEmail, int numberOfSeats, String username) {
 
         if (isEmpty(workshopTitle) || isEmpty(participantName)
                 || isEmpty(participantEmail) || numberOfSeats < 1) {
@@ -33,6 +36,10 @@ public class RegistrationServiceImpl implements RegistrationService {
         Workshop workshop = workshopRepository.findByTitle(workshopTitle)
                 .orElseThrow(() -> new IllegalArgumentException("Workshop not found"));
 
+        if (username != null && registrationRepository.existsByUsernameAndWorkshop_Id(username, workshop.getId())) {
+            throw new IllegalArgumentException("Already registered for this workshop");
+        }
+
         if (numberOfSeats > workshop.getCapacity()) {
             throw new IllegalArgumentException("Not enough free seats");
         }
@@ -41,8 +48,37 @@ public class RegistrationServiceImpl implements RegistrationService {
         workshopRepository.save(workshop);
 
         Registration registration = new Registration(workshop, participantName,
-                participantEmail, numberOfSeats);
+                participantEmail, numberOfSeats, username);
         return registrationRepository.save(registration);
+    }
+
+    @Override
+    public List<Registration> findAllByUsername(String username) {
+        return registrationRepository.findAllByUsername(username);
+    }
+
+    @Override
+    public List<Registration> findAllByWorkshopId(Long workshopId) {
+        return registrationRepository.findAllByWorkshop_Id(workshopId);
+    }
+
+    @Override
+    @Transactional
+    public void cancel(Long registrationId, String username) {
+        Registration registration = registrationRepository.findById(registrationId)
+                .orElseThrow(() -> new IllegalArgumentException("Registration not found"));
+
+        if (registration.getUsername() == null || !registration.getUsername().equals(username)) {
+            throw new AccessDeniedException("You can cancel only your own registrations");
+        }
+
+        Workshop workshop = registration.getWorkshop();
+        if (workshop != null) {
+            workshop.setCapacity(workshop.getCapacity() + registration.getNumberOfSeats());
+            workshopRepository.save(workshop);
+        }
+
+        registrationRepository.delete(registration);
     }
 
     private boolean isEmpty(String s) {

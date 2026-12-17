@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Учесници</title>
+    <style>
+        body { width: 800px; margin: auto; font-family: Arial, sans-serif; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        table, td, th { border: 1px solid #333; }
+        td, th { padding: 8px; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<h1>Учесници</h1>
+<h2 th:if="${workshop != null}" th:text="${workshop.title}"></h2>
+
+<p th:if="${#lists.isEmpty(registrations)}">Нема регистрирани учесници на оваа работилница.</p>
+
+<table th:unless="${#lists.isEmpty(registrations)}">
+    <tr>
+        <th>Име</th>
+        <th>E-mail</th>
+        <th>Број на места</th>
+        <th>Username</th>
+    </tr>
+    <tr th:each="r : ${registrations}">
+        <td th:text="${r.participantName}"></td>
+        <td th:text="${r.participantEmail}"></td>
+        <td th:text="${r.numberOfSeats}"></td>
+        <td th:text="${r.username} ?: '-'"></td>
+    </tr>
+</table>
+
+<p><a th:href="@{/my-workshops}">Назад кон моите работилници</a></p>
+</body>
+</html>

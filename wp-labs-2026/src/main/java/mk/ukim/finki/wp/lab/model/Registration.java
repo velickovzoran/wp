@@ -24,10 +24,19 @@ public class Registration {
     private String participantEmail;
     private int numberOfSeats;
 
-    public Registration(Workshop workshop, String participantName, String participantEmail, int numberOfSeats) {
+    // корисникот што ја креирал регистрацијата (најавениот USER)
+    private String username;
+
+    public Registration(Workshop workshop, String participantName, String participantEmail,
+                        int numberOfSeats, String username) {
         this.workshop = workshop;
         this.participantName = participantName;
         this.participantEmail = participantEmail;
         this.numberOfSeats = numberOfSeats;
+        this.username = username;
+    }
+
+    public double getTotalPrice() {
+        return workshop == null ? 0 : workshop.getPrice() * numberOfSeats;
     }
 }

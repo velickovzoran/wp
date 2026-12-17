@@ -39,7 +39,7 @@ public class RegistrationServlet extends HttpServlet {
                     ? 0 : Integer.parseInt(numSeatsParam);
 
             Registration registration = registrationService.register(
-                    workshopTitle, participantName, participantEmail, numSeats);
+                    workshopTitle, participantName, participantEmail, numSeats, req.getRemoteUser());
 
             IWebExchange webExchange = JakartaServletWebApplication
                     .buildApplication(getServletContext())

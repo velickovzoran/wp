@@ -9,7 +9,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-
+import jakarta.persistence.Column;
 import java.util.List;
 
 @Data
@@ -31,10 +31,14 @@ public class Instructor {
     @EqualsAndHashCode.Exclude
     private List<Workshop> workshops;
 
-    public Instructor(String name, String surname, String email, String expertise) {
+    @Column(unique = true)
+    private String username;
+
+    public Instructor(String name, String surname, String email, String expertise, String username) {
         this.name = name;
         this.surname = surname;
         this.email = email;
         this.expertise = expertise;
+        this.username = username;
     }
 }

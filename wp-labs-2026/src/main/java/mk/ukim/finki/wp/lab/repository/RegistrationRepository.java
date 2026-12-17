@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface RegistrationRepository extends JpaRepository<Registration, Long> {
     List<Registration> findAllByWorkshop_Id(Long workshopId);
+    List<Registration> findAllByUsername(String username);
+    boolean existsByUsernameAndWorkshop_Id(String username, Long workshopId);
 }

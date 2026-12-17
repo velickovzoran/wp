@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Одбиен пристап</title>
+    <style>
+        body { width: 800px; margin: auto; font-family: Arial, sans-serif; }
+        .denied { color: #b00020; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<h1 class="denied">403 - Одбиен пристап</h1>
+<p>Немате дозвола за пристап до оваа страна.</p>
+<p th:if="${username}">Најавени сте како: <b th:text="${username}"></b></p>
+<p th:unless="${username}">Не сте најавени.</p>
+
+<p><a th:href="@{/workshops}">Назад кон работилници</a></p>
+</body>
+</html>
